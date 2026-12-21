@@ -7,6 +7,10 @@ ScrapyRT 0.19.0 (unreleased)
 -   Added a ``max_items`` API parameter to stop the crawl once a given number
     of items has been scraped.
 
+-   Spider names that would place the spider log directory outside
+    ``LOG_DIR`` (such as ``../name``) or in a subdirectory of it are now
+    rejected with a 400 error before any directory is created.
+
 ScrapyRT 0.18.1 (2026-06-29)
 ----------------------------
 

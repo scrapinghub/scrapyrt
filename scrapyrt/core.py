@@ -185,6 +185,10 @@ class CrawlManager:  # pylint: disable=too-many-instance-attributes
 
     def _get_log_file_path(self):
         log_dir = self.log_dir / self.spider_name
+        # The spider name comes from the API request: make sure it maps to
+        # a single directory directly inside LOG_DIR before creating it.
+        if log_dir.resolve().parent != self.log_dir.resolve():
+            raise Error(400, message=b"Invalid spider name")
         if not log_dir.exists():
             log_dir.mkdir(parents=True, exist_ok=True)
         time_format = app_settings.SPIDER_LOG_FILE_TIMEFORMAT

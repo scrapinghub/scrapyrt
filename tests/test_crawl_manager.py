@@ -1,6 +1,7 @@
 import contextlib
 import datetime as dt
 import re
+import tempfile
 from pathlib import Path
 from time import sleep
 from unittest.mock import MagicMock
@@ -356,3 +357,15 @@ class TestCreateProperLogFile(TestCrawlManager):
         assert datetime_object
         delta = now - datetime_object
         assert delta.seconds < 60
+
+    def test_spider_name_outside_log_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            log_dir = base / "logs"
+            for spider_name in ("../escaped", str(base / "absolute"), "a/../.."):
+                self.crawl_manager.log_dir = log_dir
+                self.crawl_manager.spider_name = spider_name
+                with pytest.raises(Error) as exception:
+                    self.crawl_manager._get_log_file_path()
+                assert exception.value.status == b"400"
+            assert sorted(p.name for p in base.iterdir()) == []
